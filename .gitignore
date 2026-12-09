@@ -1,0 +1,10 @@
+# Real KOL lists contain home addresses and phone numbers: never commit tracker exports or backups.
+reference/*.csv
+*.csv
+!**/fixtures/*.csv
+.env
+.env.local
+.env*.local
+node_modules/
+.next/
+.playwright-cli/
