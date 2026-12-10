@@ -137,8 +137,9 @@ To test the whole flow locally, point `web/.env.local` at a local database (e.g.
 ## How the PR team uses it
 
 1. **New event:** Dashboard → *+ New event* (for example "POT Concealer PR — Dec 2026").
-2. **Import the sheet:** open the event → *Import CSV* → choose the Google Sheet export → *Preview*. Check the sample rows and any ⚠ warnings, then press *Import N recipients*.
+2. **Import the sheet:** open the event → *Import CSV* → choose the Google Sheet export → *Preview*. Starting a new list? Press *Download CSV template* on the import page, fill it in Google Sheets or Excel, and download it as CSV. Rows with a number in NO. import; the "e.g." sample rows are skipped. Check the sample rows and any ⚠ warnings, then press *Import N recipients*.
 3. **Update deliveries:** on the event page, change a person's status or tracking number in the table → *Save*. Use the name link for the full edit form (address, items, socials).
+   **Many at once:** tick the boxes on the left (the top box ticks everyone on the page), then use the bar at the bottom: *Set status to… → Apply*, or *Delete selected* (asks to confirm). *Clear* unticks all. Bulk status changes also send the notification emails.
 4. **Publish:** *Publish to tracker*. After that, every save re-syncs automatically. If a sync fails, the event page shows the error and *Re-sync tracker now* retries.
 5. **Free up space:** when the storage bar reaches 80%, open finished events → *Backup CSV* → *Remove from tracker*. The data stays on the dashboard. *Delete* removes an event from the dashboard too, permanently.
 
@@ -213,6 +214,12 @@ chroma-pr-kit/
 | Vercel: `ER_SECURE_TRANSPORT_REQUIRED` / TLS errors | Cloud DB needs TLS | `DATABASE_SSL=true` |
 
 ## Changelog
+
+### 2026-12-09 (c)
+- Row checkboxes on the event page with bulk *Set status* and bulk *Delete* (with confirmation); both re-sync the tracker and are logged.
+- Recipients table fits the screen at every width (no sideways scrolling): list/notes/socials moved under the name, city + contact merged into one column; card layout on narrow screens.
+- *Download CSV template* on the import page (`/import-template`), plus importer test for it.
+- No migration, no new env vars.
 
 ### 2026-12-09 (b)
 - Settings page with Gmail SMTP (app password stored AES-256-GCM encrypted) and status-change emails to KOLs, test email, recent-email log. **Requires migration** `002_email_settings.sql` on the dashboard.

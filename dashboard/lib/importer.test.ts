@@ -50,3 +50,19 @@ test('imports every section of the POT Concealer tracker', { skip: !existsSync(S
   assert.equal(s5.zip, '4107')
   assert.equal(s5.contact, '9915983100')
 })
+
+test('template sample rows are skipped, numbered rows import', () => {
+  const csv = toCsv([
+    ['PR & AFFILIATES KOLS - DELIVER TO RECIPIENT'],
+    ['NO.', 'STATUS', 'OID/TRACKER', 'NAME', 'EMAIL', 'IG LINK', 'TIKTOK LINK', 'POT CONCEALER SKINTONES', 'House/Building #', 'Street', 'Barangay', 'City/Municipality', 'Province', 'Zip Code', 'Pin Address/Nearby', 'Contact Number', 'Emergency Contact Number'],
+    ['e.g.', 'PENDING', '', 'Sample Person', 'sample@example.com'],
+    ['1', 'LACK INFO', '', 'Real Person', 'Real@Example.com', '', '', 'Sand', '', '', '', 'Pasig City'],
+  ])
+  const [s] = importTracker(csv.slice(1))
+  assert.equal(s.rows.length, 1)
+  assert.equal(s.rows[0].name, 'Real Person')
+  assert.equal(s.rows[0].email, 'real@example.com')
+  assert.equal(s.rows[0].status, 'LACK_INFO')
+  assert.equal(s.rows[0].items['POT CONCEALER SKINTONES'], 'Sand')
+  assert.equal(s.rows[0].city, 'Pasig City')
+})

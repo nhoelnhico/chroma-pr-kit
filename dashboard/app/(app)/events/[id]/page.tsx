@@ -163,9 +163,9 @@ export default async function EventPage({
             </tbody>
           </table>
         </div>
-        <BulkBar eventId={event.id} />
         </>
       )}
+      <BulkBar eventId={event.id} />
       <nav className="pager small" aria-label="Pages">
         {after > 0 && <Link href={qs({})}>« First page</Link>}
         {hasMore && <Link href={qs({ after: page[page.length - 1].id })}>Next {PAGE_SIZE} »</Link>}

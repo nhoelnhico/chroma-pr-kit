@@ -1,5 +1,6 @@
 'use client'
-import { useActionState, useEffect } from 'react'
+import { useActionState, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { STATUSES } from '@/lib/importer'
 import { STATUS_LABEL } from '@/lib/ui'
 import { bulkUpdate, createEvent, deleteEvent, importCsv, publish, unpublish, updateEvent, type FormState } from '../actions'
@@ -159,27 +160,37 @@ function Msg({ state }: { state: FormState }) {
 }
 
 /**
- * Sticky bar for the row checkboxes. Visibility and the "N selected" count are pure CSS
- * (:has() + counters in globals.css); JS only wires "select all".
+ * Sticky bar for the row checkboxes. Visibility is pure CSS (:has() in globals.css);
+ * JS wires "select all" and the count (CSS counters can't cross the table's container-query boundary).
  */
 export function BulkBar({ eventId }: { eventId: number }) {
   const [state, action, pending] = useActionState(bulkUpdate.bind(null, eventId), undefined)
+  const [count, setCount] = useState(0)
+  const params = useSearchParams()
   useEffect(() => {
+    const boxes = () => [...document.querySelectorAll<HTMLInputElement>('input[name="ids"][form="bulk"]')]
+    const sync = () => setCount(boxes().filter((b) => b.checked).length)
     const onChange = (e: Event) => {
       const t = e.target as HTMLInputElement
-      if (t.id !== 'select-all') return
-      for (const box of document.querySelectorAll<HTMLInputElement>('input[name="ids"][form="bulk"]')) box.checked = t.checked
+      if (t.id === 'select-all') for (const b of boxes()) b.checked = t.checked
+      if (t.id === 'select-all' || t.name === 'ids') sync()
     }
+    const onReset = () => setTimeout(sync) // form reset (Clear, or after an action) fires before the boxes change
     document.addEventListener('change', onChange)
-    return () => document.removeEventListener('change', onChange)
-  }, [])
+    document.addEventListener('reset', onReset, true)
+    sync()
+    return () => {
+      document.removeEventListener('change', onChange)
+      document.removeEventListener('reset', onReset, true)
+    }
+  }, [state, params])
   const closeDialog = (e: React.MouseEvent<HTMLButtonElement>) => e.currentTarget.closest('dialog')?.close()
 
   return (
     <>
       <p role="status" className={`bulk-msg ${state?.error ? 'error' : 'ok'}`}>{state?.error ?? state?.ok}</p>
       <div className="bulk-bar" role="region" aria-label="Actions for selected recipients">
-        <span className="bulk-count" />
+        <span className="bulk-count">{count} selected</span>
         <form id="bulk" action={action} className="bulk-form">
           <select name="bulk_status" aria-label="New status for selected" defaultValue="">
             <option value="" disabled>Set status to…</option>
@@ -192,7 +203,7 @@ export function BulkBar({ eventId }: { eventId: number }) {
       </div>
       <dialog id="bulk-delete" aria-labelledby="bulk-delete-title" closedby="any">
         <div className="stack">
-          <h1 id="bulk-delete-title">Delete <span className="bulk-count" /> recipients?</h1>
+          <h1 id="bulk-delete-title">Delete {count} selected recipient{count === 1 ? '' : 's'}?</h1>
           <p>They are removed from this dashboard and the public tracker. This cannot be undone. To keep the record, use <b>Set status to → Removed</b> instead.</p>
           <div className="actions">
             <button type="button" className="btn ghost" command="close" commandfor="bulk-delete" autoFocus>Keep them</button>

@@ -132,35 +132,56 @@ progress::-moz-progress-bar { background: var(--brand); border-radius: var(--pro
 .filters input[type=search] { flex: 1 1 240px; }
 .pager { display: flex; gap: 1rem; justify-content: center; margin-top: 1rem; }
 
-/* responsive table (per the `responsive-table` guide) */
+/* responsive table (per the `responsive-table` guide). Fixed layout so it never scrolls sideways. */
 .table-wrapper {
-  overflow: auto; max-inline-size: 100%; max-block-size: min(75vh, 900px);
+  overflow-y: auto; overflow-x: clip; max-block-size: min(75vh, 900px);
   container-type: inline-size;
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
 }
-table { border-collapse: separate; border-spacing: 0; inline-size: 100%; }
+table { border-collapse: separate; border-spacing: 0; inline-size: 100%; table-layout: fixed; }
+.c-check { width: 44px; }
+.c-status { width: 150px; }
+.c-track { width: 190px; }
+.c-where { width: 26%; }
+.c-save { width: 84px; }
 thead { position: sticky; inset-block-start: 0; z-index: 1; }
 thead th { background: #f7eef2; text-align: start; font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); padding: .6rem .75rem; }
-tbody th, tbody td { padding: .55rem .75rem; border-top: 1px solid var(--line); vertical-align: middle; text-align: start; font-weight: 400; }
-tbody th { position: sticky; inset-inline-start: 0; background: var(--card); min-width: 200px; }
+tbody th, tbody td { padding: .55rem .75rem; border-top: 1px solid var(--line); vertical-align: middle; text-align: start; font-weight: 400; overflow-wrap: anywhere; }
 tbody th > a { font-weight: 600; text-decoration: none; }
 tbody tr:hover > * { background: #fdf6f9; }
-.recipients select { min-width: 130px; border-radius: 999px; font-weight: 600; font-size: .85rem; }
-.recipients input { width: 18ch; font-size: .85rem; }
+tbody tr:has(.pick input:checked) > * { background: var(--brand-soft); }
+.recipients input[type=checkbox] { width: 18px; height: 18px; margin: 0; cursor: pointer; }
+.recipients select, .recipients input:not([type=checkbox]) { width: 100%; min-width: 0; font-size: .85rem; }
+.recipients select { border-radius: 999px; font-weight: 600; }
 .socials { display: inline-flex; gap: .5rem; }
 
 @container (width < 760px) {
   table, thead, tbody, tr, th, td { display: block; }
   thead { display: none; }
-  tbody tr { border-top: 1px solid var(--line); padding: .5rem 0; }
-  tbody th { position: sticky; inset-block-start: 0; z-index: 2; border-top: 0; background: #fff; }
-  tbody td { border-top: 0; padding-block: .25rem; }
-  table { --label-2: "List"; --label-5: "City"; --label-6: "Contact"; }
-  td:nth-child(2)::before { content: var(--label-2) ": "; color: var(--muted); }
-  td:nth-child(5)::before { content: var(--label-5) ": "; color: var(--muted); }
-  td:nth-child(6)::before { content: var(--label-6) ": "; color: var(--muted); }
-  tbody tr:has(td:nth-child(5):empty) td:nth-child(5) { display: none; }
+  colgroup { display: none; }
+  tbody tr { position: relative; border-top: 1px solid var(--line); padding: .5rem 0 .5rem 2.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0 .5rem; }
+  tbody tr > * { border-top: 0; padding-block: .25rem; }
+  tbody th { grid-column: 1 / -1; }
+  .pick { position: absolute; left: .25rem; top: .85rem; padding: 0; }
+  tbody td:nth-child(5) { grid-column: 1 / -1; }
+  tbody td:last-child { grid-column: 1 / -1; }
 }
+
+/* bulk actions: shown only while a row is ticked */
+.bulk-count { font-weight: 700; }
+.bulk-bar {
+  display: none;
+  position: sticky; bottom: 1rem; z-index: 4; margin-top: .75rem;
+  align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem;
+  padding: .6rem .75rem .6rem 1.25rem; border-radius: 999px;
+  background: var(--ink); color: #fff; box-shadow: 0 16px 40px rgb(42 29 34 / .3);
+}
+.page:has(.pick input:checked) .bulk-bar { display: flex; }
+.bulk-form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.bulk-form select { min-height: 32px; border-radius: 999px; font-size: .85rem; color: var(--ink); background: #fff; }
+@media (width < 560px) { .bulk-bar { border-radius: 18px; padding: .6rem .75rem; } }
+.bulk-bar .btn.ghost { color: #fff; border-color: rgb(255 255 255 / .35); }
+.bulk-msg { margin: .5rem 0 0; }
 
 /* dialogs (per the `dialog` guide) */
 dialog { border: 0; border-radius: 18px; padding: 1.5rem; width: min(520px, calc(100vw - 2rem)); box-shadow: 0 30px 80px rgb(42 29 34 / .25); color: inherit; }
@@ -192,3 +213,10 @@ dialog::backdrop { background: rgb(42 29 34 / .45); backdrop-filter: blur(2px); 
 .howto { margin: 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
 .email-log { list-style: none; padding: 0; margin: 0; display: grid; gap: .3rem; }
 .mail-mark { color: var(--brand); font-size: .85rem; }
+.template-card { margin-bottom: 1rem; }
+.template-card ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .25rem; }
+.filters select { max-width: 100%; min-width: 0; flex: 1 1 160px; }
+@media (width < 560px) {
+  .brand span, .who > span { display: none; }
+  .who { gap: .4rem; }
+}
